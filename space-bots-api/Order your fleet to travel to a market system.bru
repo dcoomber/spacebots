@@ -1,0 +1,53 @@
+meta {
+  name: Order your fleet to travel to a market system
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/fleets/{{currentFleetId}}/travel
+  body: json
+  auth: none
+}
+
+auth:bearer {
+  token: 
+}
+
+body:json {
+  {
+    "destinationSystemId": "{{nextSystemId}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:pre-request {
+  let currentSystemId = bru.getVar("currentSystemId");
+  let nextSystemId = "";
+  
+  switch (currentSystemId) {
+    case "bitara":
+      nextSystemId = "tashornia";
+      break;
+    case "tashornia":
+      nextSystemId = "omega";
+      break;
+    default:
+      nextSystemId = "omega";
+  }
+  
+  bru.setVar("nextSystemId", nextSystemId);
+}
+
+script:post-response {
+  let status = res.getStatus();
+  let nextSystemId = bru.getVar("nextSystemId");
+  
+  // If successful
+  if (status === 200) {
+  bru.setVar("currentSystemId", nextSystemId);
+  }
+}
